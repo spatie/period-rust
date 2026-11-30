@@ -1,54 +1,54 @@
 use crate::Error;
 use jiff::{
-    Timestamp, Zoned,
+    Timestamp, ZonedDateTime,
     civil::{Date, DateTime},
     tz::TimeZone,
 };
 
 /// Converts an input date into an owned, timezone-aware date.
 ///
-/// Civil dates and strings without a timezone use UTC. Pass a [`Zoned`] to
+/// Civil dates and strings without a timezone use UTC. Pass a [`ZonedDateTime`] to
 /// retain a named timezone. Implement this trait to accept another date type.
 pub trait IntoDate {
     /// Resolves the input without changing it.
     ///
     /// # Errors
     /// Returns an error for an invalid date or timezone.
-    fn into_date(self) -> Result<Zoned, Error>;
+    fn into_date(self) -> Result<ZonedDateTime, Error>;
 }
 
-impl IntoDate for Zoned {
-    fn into_date(self) -> Result<Zoned, Error> {
+impl IntoDate for ZonedDateTime {
+    fn into_date(self) -> Result<ZonedDateTime, Error> {
         Ok(self)
     }
 }
 
-impl IntoDate for &Zoned {
-    fn into_date(self) -> Result<Zoned, Error> {
+impl IntoDate for &ZonedDateTime {
+    fn into_date(self) -> Result<ZonedDateTime, Error> {
         Ok(self.clone())
     }
 }
 
 impl IntoDate for Date {
-    fn into_date(self) -> Result<Zoned, Error> {
-        Ok(self.to_zoned(TimeZone::UTC)?)
+    fn into_date(self) -> Result<ZonedDateTime, Error> {
+        Ok(self.to_zoned_datetime(TimeZone::UTC)?)
     }
 }
 
 impl IntoDate for DateTime {
-    fn into_date(self) -> Result<Zoned, Error> {
-        Ok(self.to_zoned(TimeZone::UTC)?)
+    fn into_date(self) -> Result<ZonedDateTime, Error> {
+        Ok(self.to_zoned_datetime(TimeZone::UTC)?)
     }
 }
 
 impl IntoDate for Timestamp {
-    fn into_date(self) -> Result<Zoned, Error> {
-        Ok(self.to_zoned(TimeZone::UTC))
+    fn into_date(self) -> Result<ZonedDateTime, Error> {
+        Ok(self.to_zoned_datetime(TimeZone::UTC))
     }
 }
 
 impl IntoDate for &str {
-    fn into_date(self) -> Result<Zoned, Error> {
+    fn into_date(self) -> Result<ZonedDateTime, Error> {
         if self.contains('[') {
             return Ok(self.parse()?);
         }
@@ -64,20 +64,20 @@ impl IntoDate for &str {
                 .to_numeric_offset()
                 .map(TimeZone::fixed)
                 .unwrap_or(TimeZone::UTC);
-            return Ok(self.parse::<Timestamp>()?.to_zoned(zone));
+            return Ok(self.parse::<Timestamp>()?.to_zoned_datetime(zone));
         }
         self.parse::<DateTime>()?.into_date()
     }
 }
 
 impl IntoDate for String {
-    fn into_date(self) -> Result<Zoned, Error> {
+    fn into_date(self) -> Result<ZonedDateTime, Error> {
         self.as_str().into_date()
     }
 }
 
 impl IntoDate for &String {
-    fn into_date(self) -> Result<Zoned, Error> {
+    fn into_date(self) -> Result<ZonedDateTime, Error> {
         self.as_str().into_date()
     }
 }

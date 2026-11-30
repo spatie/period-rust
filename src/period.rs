@@ -1,5 +1,5 @@
 use crate::{Boundaries, Error, IntoDate, PeriodCollection, PeriodDuration, Precision};
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use std::{
     fmt,
     hash::{Hash, Hasher},
@@ -14,10 +14,10 @@ use std::{
 /// preserves unrounded dates.
 #[derive(Debug, Clone)]
 pub struct Period {
-    start: Zoned,
-    end: Zoned,
-    included_start: Zoned,
-    included_end: Zoned,
+    start: ZonedDateTime,
+    end: ZonedDateTime,
+    included_start: ZonedDateTime,
+    included_end: ZonedDateTime,
     precision: Precision,
     boundaries: Boundaries,
 }
@@ -61,8 +61,8 @@ impl Period {
     /// # Errors
     /// Returns an error for reversed endpoints or out-of-range boundary arithmetic.
     pub fn new(
-        start: Zoned,
-        end: Zoned,
+        start: ZonedDateTime,
+        end: ZonedDateTime,
         precision: Precision,
         boundaries: Boundaries,
     ) -> Result<Self, Error> {
@@ -104,13 +104,13 @@ impl Period {
         boundaries: Boundaries,
         format: &str,
     ) -> Result<Self, Error> {
-        fn parse(value: &str, format: &str) -> Result<Zoned, Error> {
+        fn parse(value: &str, format: &str) -> Result<ZonedDateTime, Error> {
             let fields = jiff::fmt::strtime::BrokenDownTime::parse(format, value)?;
             if fields.offset().is_some()
                 || fields.iana_time_zone().is_some()
                 || fields.timestamp().is_some()
             {
-                return Ok(fields.to_zoned()?);
+                return Ok(fields.to_zoned_datetime()?);
             }
             fields.to_datetime()?.into_date()
         }
@@ -143,19 +143,19 @@ impl Period {
     }
 
     /// The original (possibly excluded) start.
-    pub fn start(&self) -> &Zoned {
+    pub fn start(&self) -> &ZonedDateTime {
         &self.start
     }
     /// The original (possibly excluded) end.
-    pub fn end(&self) -> &Zoned {
+    pub fn end(&self) -> &ZonedDateTime {
         &self.end
     }
     /// The first included date.
-    pub fn included_start(&self) -> &Zoned {
+    pub fn included_start(&self) -> &ZonedDateTime {
         &self.included_start
     }
     /// The last included date.
-    pub fn included_end(&self) -> &Zoned {
+    pub fn included_end(&self) -> &ZonedDateTime {
         &self.included_end
     }
     /// The period's precision.
@@ -188,7 +188,7 @@ impl Period {
     ///
     /// # Errors
     /// Returns an error if the requested precision is finer than the period or the date is out of range.
-    pub fn ceiling_end(&self, precision: Option<Precision>) -> Result<Zoned, Error> {
+    pub fn ceiling_end(&self, precision: Option<Precision>) -> Result<ZonedDateTime, Error> {
         let precision = precision.unwrap_or(self.precision);
         if precision > self.precision {
             return Err(Error::InvalidCeiling {
@@ -584,13 +584,13 @@ impl FromStr for Period {
 /// as an error, after which the iterator is exhausted.
 #[derive(Debug)]
 pub struct Dates {
-    next: Option<Zoned>,
-    end: Zoned,
+    next: Option<ZonedDateTime>,
+    end: ZonedDateTime,
     precision: Precision,
     error: Option<Error>,
 }
 impl Iterator for Dates {
-    type Item = Result<Zoned, Error>;
+    type Item = Result<ZonedDateTime, Error>;
     fn next(&mut self) -> Option<Self::Item> {
         if let Some(error) = self.error.take() {
             return Some(Err(error));
@@ -622,14 +622,14 @@ impl Iterator for Dates {
 }
 impl FusedIterator for Dates {}
 impl IntoIterator for &Period {
-    type Item = Result<Zoned, Error>;
+    type Item = Result<ZonedDateTime, Error>;
     type IntoIter = Dates;
     fn into_iter(self) -> Dates {
         self.iter()
     }
 }
 impl IntoIterator for Period {
-    type Item = Result<Zoned, Error>;
+    type Item = Result<ZonedDateTime, Error>;
     type IntoIter = Dates;
     fn into_iter(self) -> Dates {
         self.iter()

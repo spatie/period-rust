@@ -1,5 +1,5 @@
 use crate::{Error, Precision};
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use std::str::FromStr;
 
 /// Which endpoints are excluded from a period.
@@ -44,7 +44,11 @@ impl Boundaries {
     ///
     /// # Errors
     /// Returns an error if date arithmetic exceeds the supported range.
-    pub fn real_start(self, included_start: &Zoned, precision: Precision) -> Result<Zoned, Error> {
+    pub fn real_start(
+        self,
+        included_start: &ZonedDateTime,
+        precision: Precision,
+    ) -> Result<ZonedDateTime, Error> {
         if self.start_included() {
             Ok(included_start.clone())
         } else {
@@ -55,7 +59,11 @@ impl Boundaries {
     ///
     /// # Errors
     /// Returns an error if date arithmetic exceeds the supported range.
-    pub fn real_end(self, included_end: &Zoned, precision: Precision) -> Result<Zoned, Error> {
+    pub fn real_end(
+        self,
+        included_end: &ZonedDateTime,
+        precision: Precision,
+    ) -> Result<ZonedDateTime, Error> {
         if self.end_included() {
             Ok(included_end.clone())
         } else {

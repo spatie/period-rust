@@ -1,5 +1,5 @@
 use crate::{Error, IntoDate};
-use jiff::{Span, ToSpan, Unit, Zoned, civil::DateTime, tz::OffsetConflict};
+use jiff::{Span, ToSpan, Unit, ZonedDateTime, civil::DateTime, tz::OffsetConflict};
 use std::{fmt, str::FromStr};
 
 /// The smallest unit used to round, iterate, and compare dates.
@@ -73,7 +73,7 @@ impl Precision {
     ///
     /// # Errors
     /// Returns an error for an invalid date or an out-of-range result.
-    pub fn round_date(self, date: &Zoned) -> Result<Zoned, Error> {
+    pub fn round_date(self, date: &ZonedDateTime) -> Result<ZonedDateTime, Error> {
         let dt = date.datetime();
         let rounded = DateTime::new(
             dt.year(),
@@ -90,7 +90,7 @@ impl Precision {
     ///
     /// # Errors
     /// Returns an error for an out-of-range result.
-    pub fn ceil_date(self, date: &Zoned) -> Result<Zoned, Error> {
+    pub fn ceil_date(self, date: &ZonedDateTime) -> Result<ZonedDateTime, Error> {
         let month = if self >= Self::Month {
             date.month()
         } else {
@@ -124,14 +124,14 @@ impl Precision {
     ///
     /// # Errors
     /// Returns an error if the date exceeds the supported range.
-    pub fn increment(self, date: &Zoned) -> Result<Zoned, Error> {
+    pub fn increment(self, date: &ZonedDateTime) -> Result<ZonedDateTime, Error> {
         self.round_date(&self.shift(date, 1)?)
     }
     /// Subtracts one unit, then rounds down.
     ///
     /// # Errors
     /// Returns an error if the date exceeds the supported range.
-    pub fn decrement(self, date: &Zoned) -> Result<Zoned, Error> {
+    pub fn decrement(self, date: &ZonedDateTime) -> Result<ZonedDateTime, Error> {
         self.round_date(&self.shift(date, -1)?)
     }
     /// Calendar difference between two dates, normalized to years through seconds.
@@ -140,7 +140,12 @@ impl Precision {
     ///
     /// # Errors
     /// Returns an error if date arithmetic exceeds the supported range.
-    pub fn diff(self, start: &Zoned, end: &Zoned, absolute: bool) -> Result<Span, Error> {
+    pub fn diff(
+        self,
+        start: &ZonedDateTime,
+        end: &ZonedDateTime,
+        absolute: bool,
+    ) -> Result<Span, Error> {
         let (one, two) = if start.datetime() <= end.datetime() {
             (start, end)
         } else {
@@ -180,7 +185,11 @@ impl Precision {
         };
         Ok(if absolute { span.abs() } else { span })
     }
-    pub(crate) fn day_count(self, start: &Zoned, end: &Zoned) -> Result<u64, Error> {
+    pub(crate) fn day_count(
+        self,
+        start: &ZonedDateTime,
+        end: &ZonedDateTime,
+    ) -> Result<u64, Error> {
         if start.time_zone() != end.time_zone() {
             return Ok(
                 (end.timestamp().as_second() - start.timestamp().as_second()).unsigned_abs()
@@ -204,10 +213,10 @@ impl Precision {
         };
         Ok(days.saturating_sub(u64::from(later.time() < earlier.time())))
     }
-    pub(crate) fn shift(self, date: &Zoned, count: i64) -> Result<Zoned, Error> {
+    pub(crate) fn shift(self, date: &ZonedDateTime, count: i64) -> Result<ZonedDateTime, Error> {
         add_interval(date, self.interval().checked_mul(count)?)
     }
-    pub(crate) fn parse_date(self, value: &str) -> Result<Zoned, Error> {
+    pub(crate) fn parse_date(self, value: &str) -> Result<ZonedDateTime, Error> {
         let padded = match self {
             Self::Year => format!("{value}-01-01"),
             Self::Month => format!("{value}-01"),
@@ -220,7 +229,7 @@ impl Precision {
     }
 }
 
-pub(crate) fn add_interval(date: &Zoned, span: Span) -> Result<Zoned, Error> {
+pub(crate) fn add_interval(date: &ZonedDateTime, span: Span) -> Result<ZonedDateTime, Error> {
     if span.get_years() == 0 && span.get_months() == 0 {
         return Ok(date.checked_add(span)?);
     }
@@ -247,10 +256,10 @@ pub(crate) fn add_interval(date: &Zoned, span: Span) -> Result<Zoned, Error> {
 }
 
 pub(crate) fn resolve_fields(
-    original: &Zoned,
+    original: &ZonedDateTime,
     dt: DateTime,
     keep_offset: bool,
-) -> Result<Zoned, Error> {
+) -> Result<ZonedDateTime, Error> {
     if keep_offset {
         Ok(original
             .with()
@@ -259,7 +268,7 @@ pub(crate) fn resolve_fields(
             .offset_conflict(OffsetConflict::PreferOffset)
             .build()?)
     } else {
-        Ok(dt.to_zoned(original.time_zone().clone())?)
+        Ok(dt.to_zoned_datetime(original.time_zone().clone())?)
     }
 }
 
