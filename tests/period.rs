@@ -1,6 +1,6 @@
 //! Period contracts, including calendar boundaries and timezone transitions.
 
-use spatie_period::jiff::{ToSpan, Zoned, civil::date};
+use spatie_period::jiff::{ToSpan, ZonedDateTime, civil::date};
 use spatie_period::{Boundaries, Error, IntoDate, Period, PeriodCollection, Precision, Visualizer};
 use std::{cmp::Ordering, collections::BTreeSet};
 
@@ -357,8 +357,8 @@ fn midnight_transitions_preserve_calendar_days_and_boundary_styles() {
 
 #[test]
 fn repeated_hours_remain_distinct_for_rounding_and_operations() {
-    let first: Zoned = "2020-10-25T02:15:30+02:00[Europe/Rome]".parse().unwrap();
-    let second: Zoned = "2020-10-25T02:15:30+01:00[Europe/Rome]".parse().unwrap();
+    let first: ZonedDateTime = "2020-10-25T02:15:30+02:00[Europe/Rome]".parse().unwrap();
+    let second: ZonedDateTime = "2020-10-25T02:15:30+01:00[Europe/Rome]".parse().unwrap();
     for precision in [Precision::Hour, Precision::Minute, Precision::Second] {
         assert_eq!(
             precision.round_date(&first).unwrap().offset(),

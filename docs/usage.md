@@ -197,11 +197,11 @@ Next, the `Period` struct also has some getters:
 - `is_start_excluded() -> bool`
 - `is_end_included() -> bool`
 - `is_end_excluded() -> bool`
-- `start() -> &Zoned`
-- `included_start() -> &Zoned`
-- `end() -> &Zoned`
-- `included_end() -> &Zoned`
-- `ceiling_end(Option<Precision>) -> Result<Zoned, Error>`: pass `None` for the period's precision. A finer precision returns an error.
+- `start() -> &ZonedDateTime`
+- `included_start() -> &ZonedDateTime`
+- `end() -> &ZonedDateTime`
+- `included_end() -> &ZonedDateTime`
+- `ceiling_end(Option<Precision>) -> Result<ZonedDateTime, Error>`: pass `None` for the period's precision. A finer precision returns an error.
 - `length() -> Result<u64, Error>`
 - `duration() -> PeriodDuration<'_>`
 - `precision() -> Precision`
@@ -313,9 +313,9 @@ for time in &time_period {
 # }
 ```
 
-Date strings without a timezone and civil dates use UTC. Pass a `Zoned` to keep a named timezone, including daylight-saving transitions. RFC 3339 timestamps and Jiff's zoned strings are also accepted. Use `Period::with_format` for strftime-style custom formats such as `%d/%m/%Y`. Invalid dates return `Error` rather than being normalized into another month.
+Date strings without a timezone and civil dates use UTC. Pass a `ZonedDateTime` to keep a named timezone, including daylight-saving transitions. RFC 3339 timestamps and Jiff's zoned strings are also accepted. Use `Period::with_format` for strftime-style custom formats such as `%d/%m/%Y`. Invalid dates return `Error` rather than being normalized into another month.
 
-`Period::make` and `Period::with_options` round dates down. Use `Period::new` with `Zoned` values to preserve unrounded or fractional dates. Dates must fit Jiff's supported range, years -9999 through 9999, including any extra unit needed for boundary exclusions. Iterators yield `Result<Zoned, Error>` so arithmetic overflow can be handled without panicking.
+`Period::make` and `Period::with_options` round dates down. Use `Period::new` with `ZonedDateTime` values to preserve unrounded or fractional dates. Dates must fit Jiff's supported range, years -9999 through 9999, including any extra unit needed for boundary exclusions. Iterators yield `Result<ZonedDateTime, Error>` so arithmetic overflow can be handled without panicking.
 
 ## Visualizing periods
 

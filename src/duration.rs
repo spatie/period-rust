@@ -1,5 +1,5 @@
 use crate::{Error, Period};
-use jiff::{Span, Zoned, tz::TimeZone};
+use jiff::{Span, ZonedDateTime, tz::TimeZone};
 use std::cmp::Ordering;
 
 /// The calendar duration between a period's included endpoints.
@@ -41,14 +41,14 @@ impl<'a> PeriodDuration<'a> {
     /// Returns an error if calendar arithmetic exceeds the supported range.
     pub fn compare_to(self, other: Self) -> Result<Ordering, Error> {
         let now = jiff::Timestamp::from_second(jiff::Timestamp::now().as_second())?
-            .to_zoned(TimeZone::UTC);
+            .to_zoned_datetime(TimeZone::UTC);
         self.compare_at(other, &now)
     }
     /// Orders calendar intervals relative to a caller-supplied instant.
     ///
     /// # Errors
     /// Returns an error if calendar arithmetic exceeds the supported range.
-    pub fn compare_at(self, other: Self, relative: &Zoned) -> Result<Ordering, Error> {
+    pub fn compare_at(self, other: Self, relative: &ZonedDateTime) -> Result<Ordering, Error> {
         Ok(crate::precision::add_interval(relative, self.interval()?)?
             .timestamp()
             .as_second()
