@@ -11,6 +11,11 @@ as well as some more basic comparisons between two periods.
 
 Periods are always immutable, there's never the worry about your input dates being changed.
 
+- Choose precision from years through seconds and include or exclude either endpoint.
+- Find overlaps, gaps and differences between periods or collections.
+- Iterate calendar dates while retaining timezone rules.
+- Draw labeled periods as fixed-width ASCII bars.
+
 ## Support us
 
 [<img src="https://spatie.be/github-ad-image/period-rust.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/period-rust)

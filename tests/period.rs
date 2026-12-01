@@ -441,7 +441,7 @@ fn empty_collections_and_indexed_mutation_use_rust_collection_conventions() {
     assert!(collection.union().unwrap().is_empty());
     let p = period("[2021,2022]");
     collection.extend([p.clone(), p.clone()]);
-    assert_eq!(collection.remove(0), Some(p.clone()));
+    assert_eq!(collection.remove(0), Some(p));
     collection[0] = period("[2023,2024]");
     assert_eq!(collection.get(0).unwrap().to_string(), "[2023,2024]");
     assert!(collection.remove(10).is_none());

@@ -266,6 +266,30 @@ Finally, there are a few utility methods available on `PeriodCollection` as well
 
 Collections support `FromIterator`, `Extend`, indexing and owned or borrowed iteration. Use `push`, indexed assignment or `remove` to change entries. The periods themselves remain immutable.
 
+Keep the returned collection when chaining immutable operations:
+
+```rust
+# use spatie_period::{Period, PeriodCollection};
+# fn main() -> Result<(), spatie_period::Error> {
+let periods = PeriodCollection::new([
+    Period::make("2024-03-01", "2024-03-05")?,
+    Period::make("2024-01-10", "2024-01-15")?,
+    Period::make("2024-03-01", "2024-03-05")?,
+]);
+
+let ordered = periods.unique().sort();
+
+assert_eq!(ordered[0].to_string(), "[2024-01-10,2024-01-15]");
+assert_eq!(ordered.len(), 2);
+# assert_eq!(periods.len(), 3);
+# Ok(())
+# }
+```
+
+- `add`, `map`, `filter`, `sort` and `unique` return new collections; they do not edit the original.
+- Ignoring those results produces an unused-result warning.
+- Use `push`, `extend`, `remove` or indexed assignment when you want to edit a collection.
+
 ## Date inputs and iteration
 
 You can construct a `Period` from Jiff dates or timezone-aware dates:

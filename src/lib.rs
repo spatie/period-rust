@@ -3,6 +3,7 @@
 mod boundaries;
 mod collection;
 mod date;
+mod dates;
 mod duration;
 mod error;
 mod period;
@@ -12,9 +13,10 @@ mod visualizer;
 pub use boundaries::Boundaries;
 pub use collection::PeriodCollection;
 pub use date::IntoDate;
+pub use dates::Dates;
 pub use duration::PeriodDuration;
 pub use error::Error;
-pub use period::{Dates, Period};
+pub use period::Period;
 pub use precision::Precision;
 pub use visualizer::Visualizer;
 

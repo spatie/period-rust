@@ -49,12 +49,14 @@ impl PeriodCollection {
         }
     }
     /// Copies the collection with additional periods appended.
+    #[must_use]
     pub fn add(&self, periods: impl IntoIterator<Item = Period>) -> Self {
         let mut result = self.clone();
         result.extend(periods);
         result
     }
     /// Maps periods into a new collection.
+    #[must_use]
     pub fn map(&self, map: impl FnMut(&Period) -> Period) -> Self {
         self.iter().map(map).collect()
     }
@@ -63,10 +65,12 @@ impl PeriodCollection {
         self.iter().fold(initial, reduce)
     }
     /// Keeps matching periods, in input order.
+    #[must_use]
     pub fn filter(&self, mut predicate: impl FnMut(&Period) -> bool) -> Self {
         self.iter().filter(|p| predicate(p)).cloned().collect()
     }
     /// Stable sort by included start, leaving the original collection unchanged.
+    #[must_use]
     pub fn sort(&self) -> Self {
         let mut result = self.clone();
         result
@@ -75,6 +79,7 @@ impl PeriodCollection {
         result
     }
     /// Removes duplicate string representations, keeping the last value at its first position.
+    #[must_use]
     pub fn unique(&self) -> Self {
         let mut positions = HashMap::new();
         let mut result = Self::default();
@@ -93,23 +98,7 @@ impl PeriodCollection {
     /// # Errors
     /// Returns an error if date arithmetic exceeds the supported range.
     pub fn boundaries(&self) -> Result<Option<Period>, Error> {
-        let Some(first) = self.periods.first() else {
-            return Ok(None);
-        };
-        let mut start = first.included_start();
-        let mut end = first.included_end();
-        for period in self {
-            start = start.min(period.included_start());
-            if end < period.included_end() {
-                end = period.included_end();
-            }
-        }
-        Ok(Some(Period::with_options(
-            start,
-            end,
-            first.precision(),
-            Boundaries::ExcludeNone,
-        )?))
+        boundaries(self)
     }
     /// Gaps between the periods within their outer boundaries.
     ///
@@ -164,6 +153,29 @@ impl PeriodCollection {
         };
         bounds.subtract(bounds.subtract(self.as_ref())?.as_ref())
     }
+}
+
+pub(crate) fn boundaries<'a>(
+    periods: impl IntoIterator<Item = &'a Period>,
+) -> Result<Option<Period>, Error> {
+    let mut periods = periods.into_iter();
+    let Some(first) = periods.next() else {
+        return Ok(None);
+    };
+    let mut start = first.included_start();
+    let mut end = first.included_end();
+    for period in periods {
+        start = start.min(period.included_start());
+        if end < period.included_end() {
+            end = period.included_end();
+        }
+    }
+    Ok(Some(Period::with_options(
+        start,
+        end,
+        first.precision(),
+        Boundaries::ExcludeNone,
+    )?))
 }
 
 impl AsRef<[Period]> for PeriodCollection {

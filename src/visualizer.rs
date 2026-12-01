@@ -25,12 +25,7 @@ impl Visualizer {
     /// # Errors
     /// Returns an error if the outer boundaries cannot form a period.
     pub fn visualize(&self, blocks: &[(&str, PeriodCollection)]) -> Result<String, Error> {
-        let periods = PeriodCollection::new(
-            blocks
-                .iter()
-                .flat_map(|(_, periods)| periods.iter().cloned()),
-        );
-        let bounds = periods.boundaries()?;
+        let bounds = crate::collection::boundaries(blocks.iter().flat_map(|(_, periods)| periods))?;
         let name_length = blocks.iter().map(|(name, _)| name.len()).max().unwrap_or(0);
         let mut lines = Vec::with_capacity(blocks.len());
         for (name, periods) in blocks {
