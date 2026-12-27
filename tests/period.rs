@@ -176,7 +176,7 @@ fn set_operations_match_an_independent_day_set_for_all_boundary_combinations() {
                         .overlap(std::slice::from_ref(&b))
                         .unwrap()
                         .as_ref()
-                        .map(&days)
+                        .map(days)
                         .unwrap_or_default();
                     assert_eq!(overlap, a_days.intersection(&b_days).copied().collect());
                     assert_eq!(a.overlaps_with(&b).unwrap(), !a_days.is_disjoint(&b_days));
